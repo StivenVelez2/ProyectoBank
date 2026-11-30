@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -38,6 +37,7 @@ fun ShowLogin(
         LoginError.EMPTY_FIELDS -> stringResource(id = R.string.error_empty_fields)
         LoginError.INVALID_DOCUMENT -> stringResource(id = R.string.error_invalid_document)
         LoginError.INVALID_CREDENTIALS -> stringResource(id = R.string.error_invalid_credentials)
+        LoginError.CONNECTION_ERROR -> stringResource(id = R.string.error_connection)
         null -> null
     }
 
@@ -89,8 +89,9 @@ fun ShowLogin(
         Spacer(modifier = Modifier.height(24.dp))
         BankButton(
             text = stringResource(id = R.string.button_login),
+            enabled = !viewModel.isLoading.value,
             onClick = {
-                if (viewModel.login()) {
+                viewModel.login {
                     navController.navigate("home")
                 }
             }

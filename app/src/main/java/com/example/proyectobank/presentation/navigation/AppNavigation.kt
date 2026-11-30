@@ -20,7 +20,7 @@ fun AppNavigation() {
             ShowLogin(navController = navController)
         }
         composable("register") {
-            ShowRegister()
+            ShowRegister(navController = navController)
         }
         composable("home") {
             ShowHome()

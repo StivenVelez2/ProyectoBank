@@ -2,7 +2,6 @@ package com.example.proyectobank.presentation.login
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
-import com.example.proyectobank.domain.model.User
 import com.example.proyectobank.domain.usecase.LoginUseCase
 
 class LoginViewModel : ViewModel() {
@@ -11,6 +10,7 @@ class LoginViewModel : ViewModel() {
     val documentNumber = mutableStateOf("")
     val password = mutableStateOf("")
     val error = mutableStateOf<LoginError?>(null)
+    val isLoading = mutableStateOf(false)
 
     fun changeDocumentNumber(newDocumentNumber: String) {
         documentNumber.value = newDocumentNumber
@@ -22,24 +22,37 @@ class LoginViewModel : ViewModel() {
         error.value = null
     }
 
-    fun login(): Boolean {
+    fun login(onLoginSuccess: () -> Unit) {
         val document = documentNumber.value.trim()
         val pass = password.value
 
         if (document.isEmpty() || pass.isEmpty()) {
             error.value = LoginError.EMPTY_FIELDS
-            return false
+            return
         }
         if (document.toLongOrNull() == null) {
             error.value = LoginError.INVALID_DOCUMENT
-            return false
+            return
         }
 
-        val user = User(documentNumber = document, password = pass)
-        val isValidUser = loginUseCase.execute(user)
-        if (!isValidUser) {
-            error.value = LoginError.INVALID_CREDENTIALS
-        }
-        return isValidUser
+        isLoading.value = true
+        error.value = null
+
+        loginUseCase.execute(
+            documentNumber = document,
+            password = pass,
+            onResult = { user ->
+                isLoading.value = false
+                if (user != null) {
+                    onLoginSuccess()
+                } else {
+                    error.value = LoginError.INVALID_CREDENTIALS
+                }
+            },
+            onFailure = {
+                isLoading.value = false
+                error.value = LoginError.CONNECTION_ERROR
+            }
+        )
     }
 }
