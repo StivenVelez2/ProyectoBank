@@ -1,14 +1,11 @@
 package com.example.proyectobank.presentation.login
 
-import android.app.Application
 import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.AndroidViewModel
-import com.example.proyectobank.data.auth.FirestoreAuthRepositoryImpl
-import com.example.proyectobank.domain.exception.AuthException
+import androidx.lifecycle.ViewModel
 import com.example.proyectobank.domain.usecase.LoginUseCase
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-    private val loginUseCase = LoginUseCase(FirestoreAuthRepositoryImpl(application))
+class LoginViewModel : ViewModel() {
+    private val loginUseCase = LoginUseCase()
 
     val documentNumber = mutableStateOf("")
     val password = mutableStateOf("")
@@ -25,7 +22,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         error.value = null
     }
 
-    fun login(onSuccess: () -> Unit) {
+    fun login(onLoginSuccess: () -> Unit) {
         val document = documentNumber.value.trim()
         val pass = password.value
 
@@ -44,17 +41,17 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         loginUseCase.execute(
             documentNumber = document,
             password = pass,
-            onSuccess = {
+            onResult = { user ->
                 isLoading.value = false
-                onSuccess()
-            },
-            onFailure = { exception ->
-                isLoading.value = false
-                error.value = if (exception is AuthException) {
-                    LoginError.INVALID_CREDENTIALS
+                if (user != null) {
+                    onLoginSuccess()
                 } else {
-                    LoginError.GENERAL
+                    error.value = LoginError.INVALID_CREDENTIALS
                 }
+            },
+            onFailure = {
+                isLoading.value = false
+                error.value = LoginError.CONNECTION_ERROR
             }
         )
     }

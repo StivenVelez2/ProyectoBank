@@ -1,17 +1,28 @@
 package com.example.proyectobank.domain.usecase
 
+import com.example.proyectobank.data.datasource.FirebaseUserRepositoryImpl
 import com.example.proyectobank.domain.model.User
-import com.example.proyectobank.domain.repository.AuthRepository
+import com.example.proyectobank.domain.repository.UserRepository
 
-class LoginUseCase(
-    private val authRepository: AuthRepository
-) {
+class LoginUseCase {
+    private val userRepository: UserRepository = FirebaseUserRepositoryImpl()
+
     fun execute(
         documentNumber: String,
         password: String,
-        onSuccess: (User) -> Unit,
+        onResult: (User?) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
-        authRepository.login(documentNumber, password, onSuccess, onFailure)
+        userRepository.getUser(
+            documentNumber = documentNumber,
+            onSuccess = { user ->
+                if (user != null && user.password == password) {
+                    onResult(user)
+                } else {
+                    onResult(null)
+                }
+            },
+            onFailure = onFailure
+        )
     }
 }

@@ -17,13 +17,14 @@ fun BankTextField(
     label: String,
     keyboardType: KeyboardType,
     isPassword: Boolean = false,
-    isError: Boolean = false
+    isError: Boolean = false,
+    modifier: Modifier = Modifier.fillMaxWidth()
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(text = label) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         singleLine = true,
         isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),

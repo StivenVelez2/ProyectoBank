@@ -4,5 +4,5 @@ enum class LoginError {
     EMPTY_FIELDS,
     INVALID_DOCUMENT,
     INVALID_CREDENTIALS,
-    GENERAL
+    CONNECTION_ERROR
 }
