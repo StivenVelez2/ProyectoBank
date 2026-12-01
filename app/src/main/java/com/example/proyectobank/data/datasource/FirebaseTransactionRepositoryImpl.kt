@@ -38,4 +38,26 @@ class FirebaseTransactionRepositoryImpl : TransactionRepository {
                 onFailure(exception)
             }
     }
+
+    override fun addTransaction(
+        transaction: Transaction,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val db = Firebase.firestore
+        val transactionsCollection = db.collection("transactions")
+        val data = hashMapOf(
+            "originAccountNumber" to transaction.originAccountNumber,
+            "destinationAccountNumber" to transaction.destinationAccountNumber,
+            "amount" to transaction.amount,
+            "timestamp" to transaction.timestamp
+        )
+        transactionsCollection.document().set(data)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
 }
