@@ -7,14 +7,13 @@ import com.google.firebase.firestore.firestore
 
 class FirebaseUserRepositoryImpl : UserRepository {
 
-    private val db = Firebase.firestore
-    private val usersCollection = db.collection("users")
-
     override fun getUser(
         documentNumber: String,
         onSuccess: (User?) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val db = Firebase.firestore
+        val usersCollection = db.collection("users")
         usersCollection.document(documentNumber).get()
             .addOnSuccessListener { document ->
                 if (document.exists()) {
@@ -41,6 +40,8 @@ class FirebaseUserRepositoryImpl : UserRepository {
         onSuccess: () -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val db = Firebase.firestore
+        val usersCollection = db.collection("users")
         val data = hashMapOf(
             "firstName" to user.firstName,
             "lastName" to user.lastName,

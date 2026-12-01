@@ -7,14 +7,13 @@ import com.google.firebase.firestore.firestore
 
 class FirebaseAccountRepositoryImpl : AccountRepository {
 
-    private val db = Firebase.firestore
-    private val accountsCollection = db.collection("accounts")
-
     override fun addAccount(
         account: Account,
         onSuccess: () -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val db = Firebase.firestore
+        val accountsCollection = db.collection("accounts")
         val data = hashMapOf(
             "ownerDocumentNumber" to account.ownerDocumentNumber,
             "balance" to account.balance
