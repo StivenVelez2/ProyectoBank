@@ -15,6 +15,7 @@ class FirebaseAccountRepositoryImpl : AccountRepository {
         val db = Firebase.firestore
         val accountsCollection = db.collection("accounts")
         val data = hashMapOf(
+            "accountNumber" to account.accountNumber,
             "ownerDocumentNumber" to account.ownerDocumentNumber,
             "balance" to account.balance
         )
