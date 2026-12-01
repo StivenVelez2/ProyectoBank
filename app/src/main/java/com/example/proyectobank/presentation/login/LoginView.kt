@@ -91,8 +91,8 @@ fun ShowLogin(
             text = stringResource(id = R.string.button_login),
             enabled = !viewModel.isLoading.value,
             onClick = {
-                viewModel.login {
-                    navController.navigate("home")
+                viewModel.login { user ->
+                    navController.navigate("home/${user.documentNumber}")
                 }
             }
         )

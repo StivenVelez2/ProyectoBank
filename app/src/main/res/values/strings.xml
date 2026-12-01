@@ -18,6 +18,18 @@
     <string name="button_register">Registrarse</string>
     <string name="register_have_account">¿Ya tienes cuenta? Inicia sesión</string>
 
+    <string name="home_title">Inicio</string>
+    <string name="home_balance_label">Saldo disponible</string>
+    <string name="home_account_number">Cuenta: %1$s</string>
+    <string name="home_transfer_button">Transferir</string>
+    <string name="home_profile_button">Perfil</string>
+    <string name="home_transactions_title">Movimientos</string>
+    <string name="home_no_transactions">No hay movimientos</string>
+    <string name="home_account_not_found">No se encontró la cuenta</string>
+    <string name="home_error">No se pudo cargar la información</string>
+    <string name="transaction_sent">Enviado a %1$s</string>
+    <string name="transaction_received">Recibido de %1$s</string>
+
     <string name="error_empty_fields">Completa todos los campos</string>
     <string name="error_invalid_document">El documento solo debe contener números</string>
     <string name="error_invalid_phone">El teléfono solo debe contener números</string>

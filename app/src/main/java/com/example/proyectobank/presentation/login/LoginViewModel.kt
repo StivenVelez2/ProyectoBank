@@ -2,6 +2,7 @@ package com.example.proyectobank.presentation.login
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import com.example.proyectobank.domain.model.User
 import com.example.proyectobank.domain.usecase.LoginUseCase
 
 class LoginViewModel : ViewModel() {
@@ -22,7 +23,7 @@ class LoginViewModel : ViewModel() {
         error.value = null
     }
 
-    fun login(onLoginSuccess: () -> Unit) {
+    fun login(onLoginSuccess: (User) -> Unit) {
         val document = documentNumber.value.trim()
         val pass = password.value
 
@@ -44,7 +45,7 @@ class LoginViewModel : ViewModel() {
             onResult = { user ->
                 isLoading.value = false
                 if (user != null) {
-                    onLoginSuccess()
+                    onLoginSuccess(user)
                 } else {
                     error.value = LoginError.INVALID_CREDENTIALS
                 }

@@ -27,4 +27,29 @@ class FirebaseAccountRepositoryImpl : AccountRepository {
                 onFailure(exception)
             }
     }
+
+    override fun getAccount(
+        documentNumber: String,
+        onSuccess: (Account?) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val db = Firebase.firestore
+        val accountsCollection = db.collection("accounts")
+        accountsCollection.document(documentNumber).get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val account = Account(
+                        accountNumber = document.getString("accountNumber") ?: document.id,
+                        ownerDocumentNumber = document.getString("ownerDocumentNumber") ?: "",
+                        balance = document.getDouble("balance") ?: 0.0
+                    )
+                    onSuccess(account)
+                } else {
+                    onSuccess(null)
+                }
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
 }

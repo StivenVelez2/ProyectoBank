@@ -22,8 +22,9 @@ fun AppNavigation() {
         composable("register") {
             ShowRegister(navController = navController)
         }
-        composable("home") {
-            ShowHome()
+        composable("home/{documentNumber}") { backStackEntry ->
+            val documentNumber = backStackEntry.arguments?.getString("documentNumber") ?: ""
+            ShowHome(documentNumber = documentNumber)
         }
     }
 }
