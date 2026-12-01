@@ -10,37 +10,35 @@ import com.example.proyectobank.domain.usecase.GetTransactionsUseCase
 class HomeViewModel : ViewModel() {
     private val getBalanceUseCase = GetBalanceUseCase()
     private val getTransactionsUseCase = GetTransactionsUseCase()
+    private var loadedDocumentNumber = ""
 
     val account = mutableStateOf(Account())
     val transactions = mutableStateOf<List<Transaction>>(emptyList())
     val isLoading = mutableStateOf(false)
-    val hasError = mutableStateOf(false)
+    val error = mutableStateOf<HomeError?>(null)
 
     fun loadData(documentNumber: String) {
-        if (documentNumber.isEmpty()) {
-            hasError.value = true
+        if (documentNumber == loadedDocumentNumber) {
             return
         }
-
+        loadedDocumentNumber = documentNumber
         isLoading.value = true
-        hasError.value = false
-        account.value = Account()
-        transactions.value = emptyList()
+        error.value = null
 
         getBalanceUseCase.execute(
             documentNumber = documentNumber,
             onSuccess = { accountResult ->
-                if (accountResult == null) {
-                    isLoading.value = false
-                    hasError.value = true
-                } else {
+                if (accountResult != null) {
                     account.value = accountResult
                     loadTransactions(accountResult.accountNumber)
+                } else {
+                    isLoading.value = false
+                    error.value = HomeError.ACCOUNT_NOT_FOUND
                 }
             },
             onFailure = {
                 isLoading.value = false
-                hasError.value = true
+                error.value = HomeError.CONNECTION_ERROR
             }
         )
     }
@@ -49,12 +47,12 @@ class HomeViewModel : ViewModel() {
         getTransactionsUseCase.execute(
             accountNumber = accountNumber,
             onSuccess = { transactionsResult ->
-                transactions.value = transactionsResult.sortedByDescending { it.timestamp }
                 isLoading.value = false
+                transactions.value = transactionsResult
             },
             onFailure = {
                 isLoading.value = false
-                hasError.value = true
+                error.value = HomeError.CONNECTION_ERROR
             }
         )
     }

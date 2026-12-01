@@ -52,4 +52,26 @@ class FirebaseAccountRepositoryImpl : AccountRepository {
                 onFailure(exception)
             }
     }
+
+    override fun updateBalance(
+        accountNumber: String,
+        newBalance: Double,
+        onSuccess: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val db = Firebase.firestore
+        val accountsCollection = db.collection("accounts")
+        val data = hashMapOf(
+            "accountNumber" to accountNumber,
+            "ownerDocumentNumber" to accountNumber,
+            "balance" to newBalance
+        )
+        accountsCollection.document(accountNumber).set(data)
+            .addOnSuccessListener {
+                onSuccess()
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
 }

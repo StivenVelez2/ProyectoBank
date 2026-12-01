@@ -9,193 +9,141 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.proyectobank.R
-import com.example.proyectobank.domain.model.Account
 import com.example.proyectobank.domain.model.Transaction
 import com.example.proyectobank.presentation.components.BankButton
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 @Composable
 fun ShowHome(
     documentNumber: String,
-    viewModel: HomeViewModel = viewModel(),
-    onTransferClick: () -> Unit = {},
-    onProfileClick: () -> Unit = {}
+    navController: NavController,
+    viewModel: HomeViewModel = viewModel()
 ) {
-    LaunchedEffect(documentNumber) {
-        viewModel.loadData(documentNumber)
+    viewModel.loadData(documentNumber)
+
+    val account = viewModel.account.value
+    val transactions = viewModel.transactions.value
+    val isLoading = viewModel.isLoading.value
+
+    val errorMessage = when (viewModel.error.value) {
+        HomeError.ACCOUNT_NOT_FOUND -> stringResource(id = R.string.home_account_not_found)
+        HomeError.CONNECTION_ERROR -> stringResource(id = R.string.error_connection)
+        null -> null
     }
 
-    HomeContent(
-        account = viewModel.account.value,
-        transactions = viewModel.transactions.value,
-        isLoading = viewModel.isLoading.value,
-        hasError = viewModel.hasError.value,
-        onTransferClick = onTransferClick,
-        onProfileClick = onProfileClick
-    )
-}
-
-@Composable
-private fun HomeContent(
-    account: Account,
-    transactions: List<Transaction>,
-    isLoading: Boolean,
-    hasError: Boolean,
-    onTransferClick: () -> Unit,
-    onProfileClick: () -> Unit
-) {
-    val currencyFormat = remember {
-        NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"))
-    }
-    val dateFormat = remember {
-        SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-    }
-
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
     ) {
-        item {
+        Text(
+            text = stringResource(id = R.string.home_title),
+            fontSize = 28.sp
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (isLoading) {
             Text(
-                text = stringResource(id = R.string.home_title),
-                fontSize = 28.sp
+                text = stringResource(id = R.string.home_loading),
+                fontSize = 14.sp
             )
         }
 
-        if (isLoading && account.accountNumber.isEmpty()) {
-            item {
-                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-            }
-        } else if (account.accountNumber.isEmpty()) {
-            item {
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = colorResource(id = R.color.errorText),
+                fontSize = 14.sp
+            )
+        }
+
+        if (account.accountNumber.isNotEmpty()) {
+            Text(
+                text = stringResource(id = R.string.home_balance_label),
+                fontSize = 14.sp
+            )
+            Text(
+                text = stringResource(id = R.string.home_balance_value, account.balance.toLong()),
+                fontSize = 32.sp
+            )
+            Text(
+                text = stringResource(id = R.string.home_account_number, account.accountNumber),
+                fontSize = 12.sp
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+            BankButton(
+                text = stringResource(id = R.string.home_transfer_button),
+                onClick = { navController.navigate("transfer/$documentNumber") }
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            BankButton(
+                text = stringResource(id = R.string.home_profile_button),
+                onClick = { navController.navigate("profile/$documentNumber") }
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = stringResource(id = R.string.home_transactions_title),
+                fontSize = 18.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (transactions.isEmpty() && !isLoading) {
                 Text(
-                    text = stringResource(id = R.string.home_account_not_found),
-                    color = MaterialTheme.colorScheme.error,
+                    text = stringResource(id = R.string.home_no_transactions),
                     fontSize = 14.sp
                 )
             }
-        } else {
-            item {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Text(
-                            text = stringResource(id = R.string.home_balance_label),
-                            fontSize = 14.sp
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = currencyFormat.format(account.balance),
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(
-                                id = R.string.home_account_number,
-                                account.accountNumber
-                            ),
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-            }
 
-            item {
-                BankButton(
-                    text = stringResource(id = R.string.home_transfer_button),
-                    onClick = onTransferClick
+            for (transaction in transactions) {
+                TransactionItem(
+                    transaction = transaction,
+                    myAccountNumber = account.accountNumber
                 )
-            }
-
-            item {
-                BankButton(
-                    text = stringResource(id = R.string.home_profile_button),
-                    onClick = onProfileClick
-                )
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            item {
-                Text(
-                    text = stringResource(id = R.string.home_transactions_title),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            when {
-                isLoading -> item {
-                    CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-                }
-
-                hasError -> item {
-                    Text(
-                        text = stringResource(id = R.string.home_error),
-                        color = MaterialTheme.colorScheme.error,
-                        fontSize = 14.sp
-                    )
-                }
-
-                transactions.isEmpty() -> item {
-                    Text(
-                        text = stringResource(id = R.string.home_no_transactions),
-                        fontSize = 14.sp
-                    )
-                }
-
-                else -> items(transactions) { transaction ->
-                    TransactionItem(
-                        transaction = transaction,
-                        myAccountNumber = account.accountNumber,
-                        amountText = currencyFormat.format(transaction.amount),
-                        dateText = dateFormat.format(transaction.timestamp)
-                    )
-                    HorizontalDivider()
-                }
             }
         }
     }
 }
 
 @Composable
-private fun TransactionItem(
+fun TransactionItem(
     transaction: Transaction,
-    myAccountNumber: String,
-    amountText: String,
-    dateText: String
+    myAccountNumber: String
 ) {
     val isOutgoing = transaction.originAccountNumber == myAccountNumber
+    val amount = transaction.amount.toLong()
+
     val description = if (isOutgoing) {
         stringResource(id = R.string.transaction_sent, transaction.destinationAccountNumber)
     } else {
         stringResource(id = R.string.transaction_received, transaction.originAccountNumber)
+    }
+    val amountText = if (isOutgoing) {
+        stringResource(id = R.string.transaction_amount_sent, amount)
+    } else {
+        stringResource(id = R.string.transaction_amount_received, amount)
+    }
+    val amountColor = if (isOutgoing) {
+        colorResource(id = R.color.errorText)
+    } else {
+        colorResource(id = R.color.successText)
     }
 
     Row(
@@ -205,14 +153,14 @@ private fun TransactionItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
-            Text(text = description, fontSize = 14.sp)
-            Text(text = dateText, fontSize = 12.sp)
-        }
         Text(
-            text = if (isOutgoing) "- $amountText" else "+ $amountText",
-            fontWeight = FontWeight.Bold,
-            color = if (isOutgoing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            text = description,
+            fontSize = 14.sp
+        )
+        Text(
+            text = amountText,
+            color = amountColor,
+            fontSize = 14.sp
         )
     }
 }
@@ -220,24 +168,6 @@ private fun TransactionItem(
 @Preview(showBackground = true)
 @Composable
 fun TestHomeView() {
-    HomeContent(
-        account = Account(
-            accountNumber = "1114620024",
-            ownerDocumentNumber = "1114620024",
-            balance = 100000.0
-        ),
-        transactions = listOf(
-            Transaction(
-                id = "1",
-                originAccountNumber = "BANCO",
-                destinationAccountNumber = "1114620024",
-                amount = 500000.0,
-                timestamp = 1732200000000L
-            )
-        ),
-        isLoading = false,
-        hasError = false,
-        onTransferClick = {},
-        onProfileClick = {}
-    )
+    val navController = rememberNavController()
+    ShowHome(documentNumber = "", navController = navController)
 }
