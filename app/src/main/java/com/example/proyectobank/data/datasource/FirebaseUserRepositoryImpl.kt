@@ -9,14 +9,13 @@ import com.google.firebase.firestore.firestore
 
 class FirebaseUserRepositoryImpl : UserRepository {
 
-    private val db = Firebase.firestore
-    private val usersCollection = db.collection("users")
-
     override fun getUser(
         documentNumber: String,
         onSuccess: (User?) -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val db = Firebase.firestore
+        val usersCollection = db.collection("users")
         usersCollection
             .whereEqualTo("documentNumber", documentNumber)
             .limit(1)
@@ -48,6 +47,8 @@ class FirebaseUserRepositoryImpl : UserRepository {
         onSuccess: () -> Unit,
         onFailure: (Exception) -> Unit
     ) {
+        val db = Firebase.firestore
+        val usersCollection = db.collection("users")
         val data = hashMapOf(
             "documentNumber" to user.documentNumber,
             "firstName" to user.firstName,
