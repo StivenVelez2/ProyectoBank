@@ -17,12 +17,7 @@ class LoginUseCase {
         userRepository.getUser(
             documentNumber = documentNumber,
             onSuccess = { user ->
-                val passwordHash = PasswordHasher.hash(password)
-                val isValid = user != null && (
-                    user.passwordHash == passwordHash ||
-                        (user.passwordHash.isEmpty() && user.password == password)
-                    )
-                if (isValid) {
+                if (user != null && user.passwordHash == PasswordHasher.hash(password)) {
                     onResult(user)
                 } else {
                     onResult(null)

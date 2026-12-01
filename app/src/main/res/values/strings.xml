@@ -20,15 +20,25 @@
 
     <string name="home_title">Inicio</string>
     <string name="home_balance_label">Saldo disponible</string>
+    <string name="home_balance_value">$ %1$d</string>
+    <string name="home_loading">Cargando…</string>
     <string name="home_account_number">Cuenta: %1$s</string>
     <string name="home_transfer_button">Transferir</string>
     <string name="home_profile_button">Perfil</string>
     <string name="home_transactions_title">Movimientos</string>
     <string name="home_no_transactions">No hay movimientos</string>
     <string name="home_account_not_found">No se encontró la cuenta</string>
-    <string name="home_error">No se pudo cargar la información</string>
     <string name="transaction_sent">Enviado a %1$s</string>
     <string name="transaction_received">Recibido de %1$s</string>
+    <string name="transaction_amount_sent">- $ %1$d</string>
+    <string name="transaction_amount_received">+ $ %1$d</string>
+
+    <string name="profile_title">Mi perfil</string>
+    <string name="profile_document">Documento: %1$s</string>
+    <string name="profile_save_button">Guardar cambios</string>
+    <string name="profile_back_button">Volver</string>
+    <string name="profile_logout_button">Cerrar sesión</string>
+    <string name="profile_saved">Datos actualizados</string>
 
     <string name="error_empty_fields">Completa todos los campos</string>
     <string name="error_invalid_document">El documento solo debe contener números</string>
@@ -36,6 +46,6 @@
     <string name="error_passwords_do_not_match">Las contraseñas no coinciden</string>
     <string name="error_user_already_exists">Ya existe una cuenta con ese documento</string>
     <string name="error_invalid_credentials">Documento o contraseña incorrectos</string>
+    <string name="error_user_not_found">No se encontró el usuario</string>
     <string name="error_connection">No se pudo conectar. Intenta de nuevo</string>
-    <string name="pantalla_sin_crear">pantalla sin crear</string>
 </resources>

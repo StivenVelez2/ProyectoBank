@@ -8,4 +8,5 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="errorText">#FFB3261E</color>
+    <color name="successText">#FF2E7D32</color>
 </resources>

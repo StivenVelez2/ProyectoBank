@@ -45,6 +45,7 @@ class LoginViewModel : ViewModel() {
             onResult = { user ->
                 isLoading.value = false
                 if (user != null) {
+                    password.value = ""
                     onLoginSuccess(user)
                 } else {
                     error.value = LoginError.INVALID_CREDENTIALS
