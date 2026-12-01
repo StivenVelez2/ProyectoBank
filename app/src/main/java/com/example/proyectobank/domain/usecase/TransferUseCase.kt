@@ -72,8 +72,7 @@ class TransferUseCase {
                         val transaction = Transaction(
                             originAccountNumber = originAccount.accountNumber,
                             destinationAccountNumber = destinationAccount.accountNumber,
-                            amount = amount,
-                            timestamp = System.currentTimeMillis()
+                            amount = amount
                         )
                         transactionRepository.addTransaction(
                             transaction = transaction,

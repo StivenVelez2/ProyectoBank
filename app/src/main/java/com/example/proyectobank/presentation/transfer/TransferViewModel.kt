@@ -25,7 +25,7 @@ class TransferViewModel : ViewModel() {
 
     fun transfer(originDocumentNumber: String, onTransferSuccess: () -> Unit) {
         val destination = destinationDocument.value.trim()
-        val amountText = amount.value.trim().replace(',', '.')
+        val amountText = amount.value.trim()
 
         if (destination.isEmpty() || amountText.isEmpty()) {
             error.value = TransferError.EMPTY_FIELDS
