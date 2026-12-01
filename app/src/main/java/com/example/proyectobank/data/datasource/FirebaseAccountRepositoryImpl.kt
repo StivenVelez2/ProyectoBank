@@ -16,6 +16,7 @@ class FirebaseAccountRepositoryImpl : AccountRepository {
         onFailure: (Exception) -> Unit
     ) {
         val data = hashMapOf(
+            "accountNumber" to account.accountNumber,
             "ownerDocumentNumber" to account.ownerDocumentNumber,
             "balance" to account.balance
         )

@@ -1,6 +1,7 @@
 package com.example.proyectobank.domain.usecase
 
 import com.example.proyectobank.data.datasource.FirebaseUserRepositoryImpl
+import com.example.proyectobank.data.security.PasswordHasher
 import com.example.proyectobank.domain.model.User
 import com.example.proyectobank.domain.repository.UserRepository
 
@@ -16,7 +17,12 @@ class LoginUseCase {
         userRepository.getUser(
             documentNumber = documentNumber,
             onSuccess = { user ->
-                if (user != null && user.password == password) {
+                val passwordHash = PasswordHasher.hash(password)
+                val isValid = user != null && (
+                    user.passwordHash == passwordHash ||
+                        (user.passwordHash.isEmpty() && user.password == password)
+                    )
+                if (isValid) {
                     onResult(user)
                 } else {
                     onResult(null)
