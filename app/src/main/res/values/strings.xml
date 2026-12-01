@@ -30,6 +30,13 @@
     <string name="transaction_sent">Enviado a %1$s</string>
     <string name="transaction_received">Recibido de %1$s</string>
 
+    <string name="transfer_title">Transferir</string>
+    <string name="transfer_subtitle">Envía dinero con el documento de la otra cuenta</string>
+    <string name="label_destination_document">Documento de destino</string>
+    <string name="label_amount">Monto</string>
+    <string name="button_transfer">Transferir</string>
+    <string name="button_cancel">Cancelar</string>
+
     <string name="error_empty_fields">Completa todos los campos</string>
     <string name="error_invalid_document">El documento solo debe contener números</string>
     <string name="error_invalid_phone">El teléfono solo debe contener números</string>
@@ -37,5 +44,9 @@
     <string name="error_user_already_exists">Ya existe una cuenta con ese documento</string>
     <string name="error_invalid_credentials">Documento o contraseña incorrectos</string>
     <string name="error_connection">No se pudo conectar. Intenta de nuevo</string>
+    <string name="error_same_account">No puedes transferir a tu propia cuenta</string>
+    <string name="error_invalid_amount">Ingresa un monto mayor a 0</string>
+    <string name="error_destination_not_found">No existe una cuenta con ese documento</string>
+    <string name="error_insufficient_funds">Saldo insuficiente</string>
     <string name="pantalla_sin_crear">pantalla sin crear</string>
 </resources>
