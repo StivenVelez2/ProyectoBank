@@ -1,6 +1,5 @@
 package com.example.proyectobank.data.datasource
 
-import com.example.proyectobank.data.security.PasswordHasher
 import com.example.proyectobank.domain.model.User
 import com.example.proyectobank.domain.repository.UserRepository
 import com.google.firebase.Firebase
@@ -20,7 +19,7 @@ class FirebaseUserRepositoryImpl : UserRepository {
                 if (document.exists()) {
                     val user = User(
                         documentNumber = document.id,
-                        passwordHash = document.getString("passwordHash") ?: "",
+                        password = document.getString("password") ?: "",
                         firstName = document.getString("firstName") ?: "",
                         lastName = document.getString("lastName") ?: "",
                         email = document.getString("email") ?: "",
@@ -49,7 +48,7 @@ class FirebaseUserRepositoryImpl : UserRepository {
             "lastName" to user.lastName,
             "email" to user.email,
             "phoneNumber" to user.phoneNumber,
-            "passwordHash" to PasswordHasher.hash(user.password)
+            "password" to user.password
         )
         usersCollection.document(user.documentNumber).set(data)
             .addOnSuccessListener {
@@ -73,7 +72,7 @@ class FirebaseUserRepositoryImpl : UserRepository {
             "lastName" to user.lastName,
             "email" to user.email,
             "phoneNumber" to user.phoneNumber,
-            "passwordHash" to user.passwordHash
+            "password" to user.password
         )
         usersCollection.document(user.documentNumber).set(data)
             .addOnSuccessListener {

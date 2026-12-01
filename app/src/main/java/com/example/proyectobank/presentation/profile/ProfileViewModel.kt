@@ -96,7 +96,7 @@ class ProfileViewModel : ViewModel() {
 
         val updatedUser = User(
             documentNumber = currentUser.documentNumber,
-            passwordHash = currentUser.passwordHash,
+            password = currentUser.password,
             firstName = name,
             lastName = surname,
             email = userEmail,

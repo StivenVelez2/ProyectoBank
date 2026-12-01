@@ -26,8 +26,7 @@ class FirebaseTransactionRepositoryImpl : TransactionRepository {
                                 id = document.id,
                                 originAccountNumber = origin,
                                 destinationAccountNumber = destination,
-                                amount = document.getDouble("amount") ?: 0.0,
-                                timestamp = document.getLong("timestamp") ?: 0L
+                                amount = document.getDouble("amount") ?: 0.0
                             )
                         )
                     }
@@ -49,8 +48,7 @@ class FirebaseTransactionRepositoryImpl : TransactionRepository {
         val data = hashMapOf(
             "originAccountNumber" to transaction.originAccountNumber,
             "destinationAccountNumber" to transaction.destinationAccountNumber,
-            "amount" to transaction.amount,
-            "timestamp" to transaction.timestamp
+            "amount" to transaction.amount
         )
         transactionsCollection.document().set(data)
             .addOnSuccessListener {
